@@ -43,7 +43,7 @@ using Test
         # A program switches to the alternate screen, as vim does, and the output stops in the
         # middle of an escape sequence.
         write(terminal, "\e]0;vim\a\e[?1049h\e[2J\e[Hediting\e[3")
-        restored = restore(snapshot(terminal))
+        restored = restore(snapshot(terminal); scrollback_bytes = 1 << 20)
         @test text(restored) == text(terminal)
         @test title(restored) == "vim"
         @test size(restored) == size(terminal)

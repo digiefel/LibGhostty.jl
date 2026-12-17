@@ -281,13 +281,15 @@ function snapshot(terminal::Terminal)
 end
 
 """
-    restore(snapshot::AbstractVector{UInt8}; continuation_bytes = 1 << 20) -> Terminal
+    restore(snapshot::AbstractVector{UInt8}; scrollback_bytes = nothing, continuation_bytes = 1 << 20) -> Terminal
 
 A new terminal with the state saved in `snapshot`, which [`snapshot`](@ref) made. The program
 of the old terminal is not part of it: whatever writes to the new terminal next continues on
-the restored screen.
+the restored screen. The keywords are those of [`Terminal`](@ref), as the snapshot does not
+hold them.
 """
-function restore(saved::AbstractVector{UInt8}; continuation_bytes::Integer = 1 << 20)
+function restore(saved::AbstractVector{UInt8};
+    scrollback_bytes::Union{Nothing,Integer} = nothing, continuation_bytes::Integer = 1 << 20)
     decoder = Ref{C.GhosttySnapshotDecoder}()
     GC.@preserve saved begin
         check(C.ghostty_snapshot_decoder_new_buf(C_NULL, decoder, pointer(saved), sizeof(saved)),
@@ -304,7 +306,11 @@ function restore(saved::AbstractVector{UInt8}; continuation_bytes::Integer = 1 <
             handle = Ref{C.GhosttyTerminal}()
             check(C.ghostty_snapshot_decoder_decode(decoder[], handle),
                 :ghostty_snapshot_decoder_decode)
-            return Terminal(handle[])
+            terminal = Terminal(handle[])
+            if scrollback_bytes !== nothing
+                set(terminal, C.GHOSTTY_TERMINAL_OPT_SCROLLBACK_MAX_BYTES, Ref{Csize_t}(scrollback_bytes))
+            end
+            return terminal
         finally
             C.ghostty_snapshot_decoder_free(decoder[])
         end

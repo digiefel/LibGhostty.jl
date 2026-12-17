@@ -1,0 +1,6 @@
+[deps]
+LibGhostty = "08e2f1e5-3231-41f2-9243-f84e401e8d8b"
+Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
+
+[sources]
+LibGhostty = {path = ".."}

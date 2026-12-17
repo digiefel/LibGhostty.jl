@@ -1,0 +1,16 @@
+[general]
+library_name = "libghostty_vt"
+output_file_path = "../src/C.jl"
+module_name = "C"
+jll_pkg_name = ""
+export_symbol_prefixes = []
+output_ignorelist = ["ghostty_mode_new", "ghostty_mode_value", "ghostty_mode_ansi"]
+prologue_file_path = "./prologue.jl"
+use_julia_native_enum_type = false
+print_using_CEnum = false
+extract_c_comment_style = "doxygen"
+show_c_function_prototype = false
+auto_mutability = false
+
+[codegen]
+use_ccall_macro = true

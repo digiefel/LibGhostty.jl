@@ -1,0 +1,15 @@
+name = "LibGhostty"
+uuid = "08e2f1e5-3231-41f2-9243-f84e401e8d8b"
+version = "0.1.0"
+authors = ["Davide Lombardo <dlombardo32@gmail.com>"]
+
+[deps]
+Artifacts = "56f22d72-fd6d-98f1-02f0-08ddc0907c33"
+CEnum = "fa961155-64e5-5f13-b03f-caf6b980ea82"
+Libdl = "8f399da3-3557-5675-b5ff-fb832c97cbdb"
+
+[compat]
+Artifacts = "1"
+CEnum = "0.5"
+Libdl = "1"
+julia = "1.12"

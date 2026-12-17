@@ -1,0 +1,132 @@
+# Build libghostty-vt for each system, test LibGhostty with it, and publish a release when the
+# version in Project.toml has no tag yet:
+#
+#     build: Zig on one Linux machine ──▶ libghostty-vt-<platform>.tar.gz, one per system
+#     test:  on Linux, macOS and Windows, install the tarball of that system, run the tests
+#     trim:  compile test/trim/app.jl with juliac --trim=safe and run it
+#     release (main only, new version v0.1.1):
+#            commit Artifacts.toml ──▶ tag v0.1.1 ──▶ release v0.1.1 with the tarballs
+#
+# Pkg downloads the tarball that Artifacts.toml names for the user's system when it installs the
+# package.
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  # The address of the release of this version, which Artifacts.toml points to.
+  URL: https://github.com/${{ github.repository }}/releases/download
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mlugg/setup-zig@v2
+        with:
+          version: 0.17.0
+      - run: build/build.sh files
+      - uses: actions/upload-artifact@v4
+        with:
+          name: libghostty-vt
+          path: files
+
+  test:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm, macos-latest, windows-latest]
+    runs-on: ${{ matrix.runner }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: libghostty-vt
+          path: files
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: "1"
+      - name: Install the library of this system as an artifact
+        run: |
+          julia --startup-file=no --project=build -e 'using Pkg; Pkg.instantiate()'
+          julia --startup-file=no --project=build build/artifacts.jl files "$URL/v0.0.0" --install
+      - name: Test
+        run: |
+          julia --startup-file=no --project=test -e 'using Pkg; Pkg.instantiate()'
+          julia --startup-file=no --project=test test/runtests.jl
+
+  trim:
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: libghostty-vt
+          path: files
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: "1.12"
+      - run: |
+          julia --startup-file=no --project=build -e 'using Pkg; Pkg.instantiate()'
+          julia --startup-file=no --project=build build/artifacts.jl files "$URL/v0.0.0" --install
+          julia --startup-file=no --project=test/trim -e 'using Pkg; Pkg.instantiate()'
+          julia --startup-file=no --project=juliac -e 'using Pkg; Pkg.add("JuliaC")'
+          julia --startup-file=no --project=juliac -m JuliaC --output-exe app --trim=safe --experimental \
+            --bundle bundle --project=test/trim test/trim/app.jl
+          bundle/bin/app
+
+  release:
+    needs: [build, test, trim]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="v$(sed -n 's/^version = "\(.*\)"$/\1/p' Project.toml)"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" > /dev/null 2>&1; then
+            echo "new=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "new=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.version.outputs.new == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: libghostty-vt
+          path: files
+      - if: steps.version.outputs.new == 'true'
+        uses: julia-actions/setup-julia@v2
+        with:
+          version: "1"
+      - if: steps.version.outputs.new == 'true'
+        name: Commit Artifacts.toml, tag the commit and publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          julia --startup-file=no --project=build -e 'using Pkg; Pkg.instantiate()'
+          julia --startup-file=no --project=build build/artifacts.jl files "$URL/$TAG"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Artifacts.toml
+          git commit -m "Use libghostty-vt of release $TAG"
+          git pull --rebase origin main
+          git push origin HEAD:main
+          git tag "$TAG"
+          git push origin "$TAG"
+          gh release create "$TAG" files/*.tar.gz --verify-tag --title "LibGhostty $TAG" \
+            --notes "LibGhostty $TAG, with libghostty-vt $(sed -n 's/^VERSION=//p' build/build.sh) for each system."

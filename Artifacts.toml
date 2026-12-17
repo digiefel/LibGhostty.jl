@@ -1,0 +1,50 @@
+[[libghostty_vt]]
+arch = "aarch64"
+git-tree-sha1 = "3eda7577fdfb08149b4d2769981882141e4d6435"
+os = "macos"
+
+    [[libghostty_vt.download]]
+    sha256 = "2ed427a374077e85150b099d3342a464c97018e9a23d9092866c63a6d9c135d8"
+    url = "https://github.com/digiefel/LibGhostty.jl/releases/download/v0.1.0/libghostty-vt-aarch64-apple-darwin.tar.gz"
+[[libghostty_vt]]
+arch = "aarch64"
+git-tree-sha1 = "f37d51930565bb1f7a74b1ff5e9016de057709a8"
+libc = "glibc"
+os = "linux"
+
+    [[libghostty_vt.download]]
+    sha256 = "12a2e0277ba0754c02dbf1d0e8e87a3699ec51edaeafd07e91176c2c564ed61c"
+    url = "https://github.com/digiefel/LibGhostty.jl/releases/download/v0.1.0/libghostty-vt-aarch64-linux-gnu.tar.gz"
+[[libghostty_vt]]
+arch = "aarch64"
+git-tree-sha1 = "44b9a2f674edc512837878e82976e9540ce13760"
+os = "windows"
+
+    [[libghostty_vt.download]]
+    sha256 = "68ecfb135ce34138dad2bc7670bc72574b0be955d68e4e6cd8f57f1527a623d7"
+    url = "https://github.com/digiefel/LibGhostty.jl/releases/download/v0.1.0/libghostty-vt-aarch64-w64-mingw32.tar.gz"
+[[libghostty_vt]]
+arch = "x86_64"
+git-tree-sha1 = "7c8a89b7a0c39e23e9e2ddfbefc9aece9fe3d8e1"
+os = "macos"
+
+    [[libghostty_vt.download]]
+    sha256 = "ef74a53fe4a3ca358fb269354648e9c5ebd0fd136e2c2cadb874108c58529bef"
+    url = "https://github.com/digiefel/LibGhostty.jl/releases/download/v0.1.0/libghostty-vt-x86_64-apple-darwin.tar.gz"
+[[libghostty_vt]]
+arch = "x86_64"
+git-tree-sha1 = "689c5df75ad6968b73e8b8905a3353948906bbca"
+libc = "glibc"
+os = "linux"
+
+    [[libghostty_vt.download]]
+    sha256 = "171a23b715648133e7c13df2ce9a0dd8293e607d4ec8c226db853b6e39143e9e"
+    url = "https://github.com/digiefel/LibGhostty.jl/releases/download/v0.1.0/libghostty-vt-x86_64-linux-gnu.tar.gz"
+[[libghostty_vt]]
+arch = "x86_64"
+git-tree-sha1 = "74c04b9740ceb529d396ac23d3030a7401038c60"
+os = "windows"
+
+    [[libghostty_vt.download]]
+    sha256 = "bee1805105dd1713dea75399eb5b5a0f08520c164579310f88ca761ce3604d73"
+    url = "https://github.com/digiefel/LibGhostty.jl/releases/download/v0.1.0/libghostty-vt-x86_64-w64-mingw32.tar.gz"

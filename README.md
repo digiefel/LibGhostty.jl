@@ -54,3 +54,9 @@ julia --project=test test/runtests.jl
 
 `src/C.jl` is generated from the headers of libghostty-vt with Clang.jl. After a new version of
 libghostty-vt, build it, then run `julia --project=gen gen/generator.jl <prefix>/include`.
+
+## License
+
+LibGhostty.jl is released under the [MIT license](LICENSE). The bindings in `src/C.jl` contain the
+documentation from the headers of [Ghostty](https://github.com/ghostty-org/ghostty), which is under
+the MIT license too, with its own copyright notice in [LICENSE.Ghostty](LICENSE.Ghostty).
